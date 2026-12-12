@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { CheckCircle2, Moon, Sun, XCircle } from 'lucide-react'
+import { CheckCircle2, MessageSquare, Moon, Sun, X, XCircle } from 'lucide-react'
 import BootSequence from './components/BootSequence.jsx'
 import LandingView from './components/LandingView.jsx'
 import ThreeBuildingTwin from './components/ThreeBuildingTwin.jsx'
@@ -20,7 +20,6 @@ import {
 
 const TABS = [
   { id: 'simulator', label: '3D Twin & Optimiser', icon: ArchTwinIcon },
-  { id: 'agent', label: 'Facility Advisor', icon: AdvisorConsoleIcon },
   { id: 'eda', label: 'EDA & Faults', icon: FaultPulseIcon },
   { id: 'models', label: 'ML Models', icon: ForecastCurveIcon },
 ]
@@ -128,17 +127,17 @@ function MarkdownMessage({ text }) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13, lineHeight: 1.55, color: 'var(--text-main)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 15, lineHeight: 1.62, color: 'var(--text-main)' }}>
       {blocks.map((b, idx) => {
         if (b.type === 'heading') {
           return (
             <div
               key={idx}
               style={{
-                fontSize: b.level <= 2 ? 14.5 : 13.5,
+                fontSize: b.level <= 2 ? 17 : 15.5,
                 fontWeight: 700,
                 color: 'var(--accent-text)',
-                marginTop: idx === 0 ? 0 : 4,
+                marginTop: idx === 0 ? 0 : 6,
                 letterSpacing: '0.01em',
               }}
             >
@@ -148,8 +147,8 @@ function MarkdownMessage({ text }) {
         }
         if (b.type === 'table') {
           return (
-            <div key={idx} style={{ overflowX: 'auto', borderRadius: 8, border: '1px solid var(--border)' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.2 }}>
+            <div key={idx} style={{ overflowX: 'auto', borderRadius: 10, border: '1px solid var(--border)' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
                 <thead>
                   <tr style={{ background: 'var(--accent-soft)' }}>
                     {b.headers.map((h, hi) => (
@@ -157,10 +156,12 @@ function MarkdownMessage({ text }) {
                         key={hi}
                         style={{
                           textAlign: 'left',
-                          padding: '7px 10px',
+                          padding: '9px 12px',
+                          fontSize: 12.5,
                           color: 'var(--accent-text)',
                           fontWeight: 700,
                           borderBottom: '1px solid var(--border-strong)',
+                          whiteSpace: 'normal',
                         }}
                       >
                         {renderInlineMarkdown(h)}
@@ -175,9 +176,10 @@ function MarkdownMessage({ text }) {
                         <td
                           key={ci}
                           style={{
-                            padding: '7px 10px',
+                            padding: '9px 12px',
                             borderBottom: ri === b.rows.length - 1 ? 'none' : '1px solid var(--border)',
                             verticalAlign: 'top',
+                            lineHeight: 1.5,
                           }}
                         >
                           {renderInlineMarkdown(cell)}
@@ -300,6 +302,7 @@ export default function App() {
   const [agentLoading, setAgentLoading] = useState(false)
   const [lastApproval, setLastApproval] = useState(null)
   const [showTrace, setShowTrace] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false)
 
   const workspaceRef = useRef(null)
 
@@ -480,7 +483,12 @@ export default function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
         onEnter={(tab) => {
-          setActiveTab(tab === 'predictive' ? 'models' : tab)
+          if (tab === 'agent') {
+            setActiveTab('simulator')
+            setChatOpen(true)
+          } else {
+            setActiveTab(tab === 'predictive' ? 'models' : tab)
+          }
           setPhase('workspace')
         }}
       />
@@ -536,9 +544,6 @@ export default function App() {
             </span>
             <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
           </button>
-          <button type="button" className="btn" style={{ padding: '7px 10px', fontSize: 11.5 }} onClick={() => setPhase('boot')}>
-            Intro
-          </button>
         </div>
       </header>
 
@@ -546,60 +551,6 @@ export default function App() {
         {/* 1. 3D TWIN & OPTIMISER (Focused Single-Screen Workspace) */}
         {activeTab === 'simulator' && (
           <>
-            <div className="verdict-banner gsap-card">
-              <div style={{ maxWidth: 820, flex: '1 1 420px' }}>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-main)', lineHeight: 1.45 }}>
-                  {describeBuildingVerdict(simParams, simResult)}
-                </div>
-                {aiBrief && aiBrief.building_id === simParams.building_id && (
-                  <div
-                    style={{
-                      marginTop: 10,
-                      padding: '10px 12px',
-                      borderRadius: 10,
-                      background: 'var(--surface-solid)',
-                      border: '1px solid var(--border-strong)',
-                      fontSize: 12.5,
-                      lineHeight: 1.5,
-                      color: 'var(--text-main)',
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 700,
-                        letterSpacing: '0.04em',
-                        textTransform: 'uppercase',
-                        color: 'var(--accent-text)',
-                        marginBottom: 4,
-                      }}
-                    >
-                      AI Building Brief · {aiBrief.source}
-                    </div>
-                    <div>{aiBrief.brief}</div>
-                  </div>
-                )}
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                <button
-                  className="btn btn-sage"
-                  disabled={aiBriefLoading}
-                  onClick={requestAiBrief}
-                >
-                  {aiBriefLoading ? 'Analysing...' : 'AI Explain'}
-                </button>
-                <button
-                  className="btn btn-primary"
-                  onClick={() => {
-                    setActiveTab('agent')
-                    runAgent(`Explain the recommendations for ${simParams.building_id} in simple steps for approval.`)
-                  }}
-                >
-                  <AdvisorConsoleIcon size={15} /> Review &amp; Approve Plan
-                </button>
-              </div>
-            </div>
-
             <div className="command-grid">
               {/* LEFT WING: Direct Live What-If Sliders Beside the 3D Model */}
               <div className="bms-card gsap-card" style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
@@ -750,134 +701,63 @@ export default function App() {
                 </div>
               </div>
             </div>
-          </>
-        )}
 
-        {/* 2. FACILITY ADVISOR */}
-        {activeTab === 'agent' && (
-          <div className="grid-2 gsap-card">
-            <div className="bms-card">
-              <div className="panel-head">
-                <span className="panel-title"><AdvisorConsoleIcon size={17} /> EcoPulse Facility Advisor</span>
-                <span className="badge badge-sage">Tool-Using Agent</span>
-              </div>
-
-              <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginBottom: 12 }}>
-                {[
-                  `Audit ${selectedBuildingId} and explain how to save power safely.`,
-                  'Find the top 5 Commercial buildings wasting the most energy.',
-                  `Check whether ${selectedBuildingId} has stuffy air or comfort issues.`,
-                ].map((prompt, idx) => (
-                  <button key={idx} className="btn" style={{ fontSize: 11.5, padding: '6px 10px' }} onClick={() => runAgent(prompt)}>
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-
-              <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
-                <input
-                  className="input"
-                  style={{ flex: 1 }}
-                  value={agentQuery}
-                  onChange={(e) => setAgentQuery(e.target.value)}
-                  placeholder="Ask in plain English about any Building ID..."
-                />
-                <button type="button" className="btn btn-primary" onClick={() => runAgent()} disabled={agentLoading}>
-                  {agentLoading ? 'Checking...' : 'Ask Advisor'}
-                </button>
-              </div>
-
-              {agentResponse && (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span className="badge badge-sky">{agentResponse.orchestrator}</span>
-                    <span className="badge badge-amber font-mono">Building: {agentResponse.building_id}</span>
-                  </div>
-
+            <div className="verdict-banner gsap-card" style={{ paddingRight: 20 }}>
+              <div style={{ maxWidth: 820, flex: '1 1 420px' }}>
+                <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-main)', lineHeight: 1.45 }}>
+                  {describeBuildingVerdict(simParams, simResult)}
+                </div>
+                {aiBrief && aiBrief.building_id === simParams.building_id && (
                   <div
                     style={{
-                      background: 'var(--surface-inset)',
-                      border: '1px solid var(--border)',
+                      marginTop: 10,
+                      padding: '10px 12px',
                       borderRadius: 10,
-                      padding: 14,
+                      background: 'var(--surface-solid)',
+                      border: '1px solid var(--border-strong)',
+                      fontSize: 12.5,
+                      lineHeight: 1.5,
+                      color: 'var(--text-main)',
                     }}
                   >
-                    <MarkdownMessage text={agentResponse.response} />
-                  </div>
-
-                  {agentResponse.approval_required && agentResponse.optimisation_plan && (
                     <div
                       style={{
-                        background: 'var(--secondary-soft)',
-                        border: '1px solid var(--secondary-border)',
-                        borderRadius: 10,
-                        padding: 12,
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: 10,
-                        flexWrap: 'wrap',
+                        fontSize: 11,
+                        fontWeight: 700,
+                        letterSpacing: '0.04em',
+                        textTransform: 'uppercase',
+                        color: 'var(--accent-text)',
+                        marginBottom: 4,
                       }}
                     >
-                      <div style={{ fontSize: 12.5 }}>
-                        <strong>Human Decision Required:</strong> Est.{' '}
-                        <strong className="font-mono">
-                          {agentResponse.optimisation_plan.impact.net_grid_saved_kw >= 0
-                            ? `-${agentResponse.optimisation_plan.impact.net_grid_saved_kw.toFixed(1)}`
-                            : `+${Math.abs(agentResponse.optimisation_plan.impact.net_grid_saved_kw).toFixed(1)}`}{' '}
-                          kW
-                        </strong>{' '}
-                        ({agentResponse.optimisation_plan.recommendations.length} simulated steps).
-                      </div>
-                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                        {lastApproval?.building_id === agentResponse.building_id && (
-                          <span className={`badge ${lastApproval.decision === 'approved' ? 'badge-sage' : 'badge-coral'}`}>
-                            {lastApproval.decision === 'approved' ? 'Approved' : 'Rejected'}
-                          </span>
-                        )}
-                        <button type="button" className="btn btn-primary" onClick={() => handleApproval('approved')}>
-                          <CheckCircle2 size={14} /> Approve Simulation
-                        </button>
-                        <button type="button" className="btn btn-coral" onClick={() => handleApproval('rejected')}>
-                          <XCircle size={14} /> Reject
-                        </button>
-                      </div>
+                      AI Building Brief · {aiBrief.source}
                     </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="wing-stack">
-              <div className="bms-card">
-                <div className="panel-head">
-                  <span className="panel-title">Tool Execution Trace</span>
-                  <button type="button" className="btn" style={{ padding: '4px 9px', fontSize: 11.5 }} onClick={() => setShowTrace((s) => !s)}>
-                    {showTrace ? 'Hide Payloads' : 'Show Payloads'}
-                  </button>
-                </div>
-                {agentResponse?.tool_trace?.length ? (
-                  agentResponse.tool_trace.map((step, i) => (
-                    <div key={i} className="rec-card">
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
-                        <strong className="font-mono">Step {i + 1}: {step.tool}()</strong>
-                        <span className="badge badge-sage">Verified</span>
-                      </div>
-                      {showTrace && (
-                        <pre style={{ margin: '8px 0 0', fontSize: 10.5, color: 'var(--text-muted)', overflowX: 'auto', maxHeight: 145 }} className="font-mono">
-                          {JSON.stringify(step.output, null, 2)}
-                        </pre>
-                      )}
-                    </div>
-                  ))
-                ) : (
-                  <p style={{ fontSize: 12.5, color: 'var(--text-muted)', margin: 0 }}>
-                    Every tool calculation performed by the Advisor is logged here transparently.
-                  </p>
+                    <div>{aiBrief.brief}</div>
+                  </div>
                 )}
               </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn btn-sage"
+                  disabled={aiBriefLoading}
+                  onClick={requestAiBrief}
+                >
+                  {aiBriefLoading ? 'Analysing...' : 'AI Explain'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    setChatOpen(true)
+                    runAgent(`Explain the recommendations for ${simParams.building_id} in simple steps for approval.`)
+                  }}
+                >
+                  <AdvisorConsoleIcon size={15} /> Review &amp; Approve Plan
+                </button>
+              </div>
             </div>
-          </div>
+          </>
         )}
 
         {/* 3. EDA & FAULTS (Rubric Row 2: Preprocessing, EDA, Patterns & Anomalies) */}
@@ -1169,6 +1049,158 @@ export default function App() {
           </>
         )}
       </main>
+
+      {/* Floating Facility Advisor Chatbot Drawer */}
+      <aside className={`chatbot-drawer ${chatOpen ? 'open' : ''}`} aria-hidden={!chatOpen}>
+        <div className="chatbot-header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <AdvisorConsoleIcon size={19} color="var(--accent-text)" />
+            <div>
+              <div className="panel-title" style={{ fontSize: 16.5 }}>EcoPulse Facility Advisor</div>
+              <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Active: {selectedBuildingId}</div>
+            </div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span className="badge badge-sage" style={{ fontSize: 12 }}>Tool-Using Agent</span>
+            <button
+              type="button"
+              className="btn"
+              style={{ padding: '6px 8px' }}
+              aria-label="Close Facility Advisor"
+              onClick={() => setChatOpen(false)}
+            >
+              <X size={16} />
+            </button>
+          </div>
+        </div>
+
+        <div className="chatbot-body">
+          <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
+            {[
+              `Audit ${selectedBuildingId} and explain how to save power safely.`,
+              'Find the top 5 Commercial buildings wasting the most energy.',
+              `Check whether ${selectedBuildingId} has stuffy air or comfort issues.`,
+            ].map((prompt, idx) => (
+              <button
+                key={idx}
+                type="button"
+                className="btn"
+                style={{ fontSize: 13, padding: '7px 12px' }}
+                onClick={() => runAgent(prompt)}
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input
+              className="input"
+              style={{ flex: 1, fontSize: 14, padding: '10px 13px' }}
+              value={agentQuery}
+              onChange={(e) => setAgentQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !agentLoading) runAgent()
+              }}
+              placeholder="Ask in plain English about any Building ID..."
+            />
+            <button type="button" className="btn btn-primary" style={{ fontSize: 14, padding: '10px 16px' }} onClick={() => runAgent()} disabled={agentLoading}>
+              {agentLoading ? 'Checking...' : 'Ask Advisor'}
+            </button>
+          </div>
+
+          {agentResponse && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span className="badge badge-sky" style={{ fontSize: 12.5 }}>{agentResponse.orchestrator}</span>
+                <span className="badge badge-amber font-mono" style={{ fontSize: 12.5 }}>Building: {agentResponse.building_id}</span>
+              </div>
+
+              <div
+                style={{
+                  background: 'var(--surface-inset)',
+                  border: '1px solid var(--border)',
+                  borderRadius: 12,
+                  padding: 16,
+                }}
+              >
+                <MarkdownMessage text={agentResponse.response} />
+              </div>
+
+              {agentResponse.approval_required && agentResponse.optimisation_plan && (
+                <div
+                  style={{
+                    background: 'var(--secondary-soft)',
+                    border: '1px solid var(--secondary-border)',
+                    borderRadius: 12,
+                    padding: 13,
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 10,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div style={{ fontSize: 14 }}>
+                    <strong>Human Decision Required:</strong> Est.{' '}
+                    <strong className="font-mono">
+                      {agentResponse.optimisation_plan.impact.net_grid_saved_kw >= 0
+                        ? `-${agentResponse.optimisation_plan.impact.net_grid_saved_kw.toFixed(1)}`
+                        : `+${Math.abs(agentResponse.optimisation_plan.impact.net_grid_saved_kw).toFixed(1)}`}{' '}
+                      kW
+                    </strong>{' '}
+                    ({agentResponse.optimisation_plan.recommendations.length} steps).
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                    {lastApproval?.building_id === agentResponse.building_id && (
+                      <span className={`badge ${lastApproval.decision === 'approved' ? 'badge-sage' : 'badge-coral'}`} style={{ fontSize: 12.5 }}>
+                        {lastApproval.decision === 'approved' ? 'Approved' : 'Rejected'}
+                      </span>
+                    )}
+                    <button type="button" className="btn btn-primary" style={{ padding: '8px 13px', fontSize: 13 }} onClick={() => handleApproval('approved')}>
+                      <CheckCircle2 size={14} /> Approve Simulation
+                    </button>
+                    <button type="button" className="btn btn-coral" style={{ padding: '8px 13px', fontSize: 13 }} onClick={() => handleApproval('rejected')}>
+                      <XCircle size={14} /> Reject
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div style={{ borderTop: '1px solid var(--border)', paddingTop: 12 }}>
+                <div className="panel-head" style={{ marginBottom: 8 }}>
+                  <span className="panel-title" style={{ fontSize: 14 }}>Tool Execution Trace</span>
+                  <button type="button" className="btn" style={{ padding: '5px 10px', fontSize: 12 }} onClick={() => setShowTrace((s) => !s)}>
+                    {showTrace ? 'Hide Payloads' : 'Show Payloads'}
+                  </button>
+                </div>
+                {(agentResponse.tool_trace || []).map((step, i) => (
+                  <div key={i} className="rec-card" style={{ padding: '9px 12px', marginBottom: 7 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                      <strong className="font-mono">Step {i + 1}: {step.tool}()</strong>
+                      <span className="badge badge-sage" style={{ fontSize: 12 }}>Verified</span>
+                    </div>
+                    {showTrace && (
+                      <pre style={{ margin: '8px 0 0', fontSize: 11.5, color: 'var(--text-muted)', overflowX: 'auto', maxHeight: 150 }} className="font-mono">
+                        {JSON.stringify(step.output, null, 2)}
+                      </pre>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </aside>
+
+      <button
+        type="button"
+        className="chatbot-fab"
+        aria-label={chatOpen ? 'Close Facility Advisor Chatbot' : 'Open Facility Advisor Chatbot'}
+        onClick={() => setChatOpen((o) => !o)}
+      >
+        {chatOpen ? <X size={23} /> : <MessageSquare size={23} />}
+      </button>
     </div>
   )
 }
