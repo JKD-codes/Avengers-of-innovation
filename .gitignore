@@ -1,0 +1,23 @@
+# Environment secrets (NEVER commit)
+.env
+*.env
+.env.*
+
+# Supplied dataset & hackathon PDF (excluded per request)
+green_building_lifecycle_sustainability_dataset.csv
+*.csv
+Final Data Hackathon 2026.pdf
+*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Node / Frontend build artifacts
+frontend/node_modules/
+frontend/.vite/
+.DS_Store
+Thumbs.db

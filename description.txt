@@ -1,0 +1,121 @@
+Column Description
+
+Building_ID
+Unique identifier assigned to each building.
+
+Building_Type
+Category of the building such as residential, commercial, institutional, industrial, or mixed-use.
+
+Construction_Age_Years
+Age of the building measured in years.
+
+Floor_Area_m2
+Total constructed floor area in square meters.
+
+Number_of_Floors
+Total number of floors in the building.
+
+Occupancy_Count
+Number of occupants currently utilizing the building.
+
+Occupancy_Rate_Percent
+Percentage representing building occupancy utilization.
+
+HVAC_Load_kW
+Heating, ventilation, and air conditioning load measured in kilowatts.
+
+Lighting_Load_kW
+Electrical load consumed for lighting systems.
+
+Renewable_Energy_Output_kW
+Power generated from renewable energy sources.
+
+Grid_Energy_Consumption_kWh
+Energy consumption drawn from the electrical grid.
+
+Battery_Storage_Level_Percent
+Current battery energy storage level percentage.
+
+Indoor_Temperature_C
+Indoor environmental temperature in degrees Celsius.
+
+Indoor_Humidity_Percent
+Indoor relative humidity percentage.
+
+CO2_Concentration_ppm
+Carbon dioxide concentration level measured in parts per million.
+
+PM2_5_Level
+Fine particulate matter concentration level.
+
+Air_Quality_Index
+Indoor air quality index score.
+
+Water_Consumption_Liters
+Total water usage measured in liters.
+
+Waste_Generation_kg
+Amount of waste generated in kilograms.
+
+Recycled_Waste_Percent
+Percentage of waste that is recycled.
+
+Smart_Device_Count
+Total number of smart monitoring and control devices installed.
+
+Sensor_Health_Index
+Performance score representing sensor operational health.
+
+Maintenance_Cost_USD
+Operational and maintenance expenditure in USD.
+
+Lifecycle_Stage
+Current lifecycle phase of the building.
+
+Lifecycle_Cost_Index
+Index representing lifecycle-related expenditure levels.
+
+Carbon_Emission_kgCO2
+Carbon emission level measured in kilograms of CO₂.
+
+Energy_Efficiency_Rating
+Overall building energy efficiency rating.
+
+Thermal_Comfort_Index
+Index representing occupant thermal comfort conditions.
+
+Daylight_Utilization_Percent
+Percentage of natural daylight utilization within the building.
+
+Noise_Level_dB
+Indoor noise level measured in decibels.
+
+Occupant_Comfort_Score
+Overall comfort score of occupants.
+
+Environmental_Impact_Score
+Score representing environmental sustainability impact.
+
+Infrastructure_Health_Index
+Overall structural and operational health score of the infrastructure.
+
+Equipment_Failure_Risk
+Risk level associated with equipment failure probability.
+
+Predictive_Maintenance_Score
+Score indicating infrastructure maintenance effectiveness.
+
+Sustainability_Compliance_Index
+Compliance score with sustainability standards and regulations.
+
+Resource_Optimization_Score
+Score representing efficiency in resource utilization.
+
+Lifecycle_Optimization_Score
+Overall lifecycle optimization performance score.
+
+Green_Building_Certification_Level
+Green building certification category achieved by the infrastructure.
+
+Sustainability_Performance_Class
+Categorical sustainability performance label of the building.
