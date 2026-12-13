@@ -4,14 +4,13 @@ import { CheckCircle2, MessageSquare, Moon, Sun, X, XCircle } from 'lucide-react
 import BootSequence from './components/BootSequence.jsx'
 import LandingView from './components/LandingView.jsx'
 import ThreeBuildingTwin from './components/ThreeBuildingTwin.jsx'
-import { BuildingSelect, FilterSelect, TactileSlider } from './components/BuildingSelect.jsx'
+import { BuildingSelect, FilterSelect } from './components/BuildingSelect.jsx'
 import {
   AdvisorConsoleIcon,
   ArchTwinIcon,
   ComfortLeafSealIcon,
   FaultPulseIcon,
   ForecastCurveIcon,
-  SlidersArchIcon,
 } from './components/ArchIcons.jsx'
 import {
   ActualVsPredChart,
@@ -554,99 +553,6 @@ export default function App() {
         {activeTab === 'simulator' && (
           <>
             <div className="command-grid">
-              {/* LEFT WING: Direct Live What-If Sliders Beside the 3D Model */}
-              <div className="bms-card gsap-card" style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
-                <div className="panel-head" style={{ marginBottom: 4 }}>
-                  <span className="panel-title"><SlidersArchIcon size={15} /> Live Controls</span>
-                  {baselineSnapshot && (
-                    <button className="btn" style={{ padding: '4px 9px', fontSize: 11 }} onClick={() => setSimParams(baselineSnapshot)}>
-                      Reset
-                    </button>
-                  )}
-                </div>
-                <TactileSlider
-                  label="People Inside"
-                  value={simParams.occupancy_rate_pct}
-                  min={5}
-                  max={100}
-                  step={1}
-                  unit="%"
-                  onChange={(v) => updateSlider('occupancy_rate_pct', v)}
-                />
-                <TactileSlider
-                  label="Room Temp"
-                  value={simParams.indoor_temp_c}
-                  min={16}
-                  max={34}
-                  step={0.5}
-                  unit="°C"
-                  onChange={(v) => updateSlider('indoor_temp_c', v)}
-                />
-                <TactileSlider
-                  label="Humidity"
-                  value={simParams.indoor_humidity_pct}
-                  min={20}
-                  max={85}
-                  step={1}
-                  unit="%"
-                  onChange={(v) => updateSlider('indoor_humidity_pct', v)}
-                />
-                <TactileSlider
-                  label="Fresh Air (CO2)"
-                  value={simParams.co2_ppm}
-                  min={350}
-                  max={1600}
-                  step={25}
-                  unit=" ppm"
-                  onChange={(v) => updateSlider('co2_ppm', v)}
-                />
-                <TactileSlider
-                  label="HVAC Scale"
-                  value={simParams.hvac_operating_pct}
-                  min={40}
-                  max={140}
-                  step={5}
-                  unit="%"
-                  onChange={(v) => updateSlider('hvac_operating_pct', v)}
-                />
-                <TactileSlider
-                  label="Lighting Scale"
-                  value={simParams.lighting_intensity_pct}
-                  min={30}
-                  max={130}
-                  step={5}
-                  unit="%"
-                  onChange={(v) => updateSlider('lighting_intensity_pct', v)}
-                />
-                <TactileSlider
-                  label="Sunlight"
-                  value={simParams.daylight_pct}
-                  min={0}
-                  max={100}
-                  step={2}
-                  unit="%"
-                  onChange={(v) => updateSlider('daylight_pct', v)}
-                />
-                <TactileSlider
-                  label="Solar Power"
-                  value={simParams.renewable_kw}
-                  min={0}
-                  max={500}
-                  step={10}
-                  unit=" kW"
-                  onChange={(v) => updateSlider('renewable_kw', v)}
-                />
-                <TactileSlider
-                  label="Battery Reserve"
-                  value={simParams.battery_pct}
-                  min={0}
-                  max={100}
-                  step={5}
-                  unit="%"
-                  onChange={(v) => updateSlider('battery_pct', v)}
-                />
-              </div>
-
               {/* CENTER: 3D GLASS CUTAWAY + RED/BLUE THERMAL HEAT */}
               <div className="gsap-card" style={{ display: 'flex' }}>
                 <ThreeBuildingTwin

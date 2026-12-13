@@ -390,15 +390,15 @@ select {
   color: var(--text-main);
 }
 
-/* 3-Column Layout */
+/* 2-Column 3D Twin & Impact Layout */
 .command-grid {
   display: grid;
-  grid-template-columns: 295px 1fr 330px;
+  grid-template-columns: 1fr 350px;
   gap: 14px;
   align-items: stretch;
 }
 
-@media (max-width: 1240px) {
+@media (max-width: 1080px) {
   .command-grid {
     grid-template-columns: 1fr;
   }
