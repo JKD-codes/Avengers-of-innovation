@@ -3,9 +3,9 @@
 *.env
 .env.*
 
-# Supplied dataset & hackathon PDF (excluded per request)
-green_building_lifecycle_sustainability_dataset.csv
+# Supplied hackathon PDF (excluded), keep dataset CSV tracked for deployment
 *.csv
+!green_building_lifecycle_sustainability_dataset.csv
 Final Data Hackathon 2026.pdf
 *.pdf
 
