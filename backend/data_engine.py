@@ -115,7 +115,7 @@ def _fit_anomaly_and_clusters(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str,
     scaler = StandardScaler()
     x_scaled = scaler.fit_transform(out[ANOMALY_FEATURES])
 
-    iso = IsolationForest(n_estimators=120, contamination=0.08, random_state=42, n_jobs=-1)
+    iso = IsolationForest(n_estimators=120, contamination=0.08, random_state=42, n_jobs=1)
     raw_preds = iso.fit_predict(x_scaled)
     raw_scores = -iso.decision_function(x_scaled)
     norm_scores = np.clip((raw_scores - raw_scores.min()) / (raw_scores.max() - raw_scores.min() + 1e-9) * 100.0, 0.0, 100.0)
@@ -381,7 +381,7 @@ def _train_predictive_models(sim_df: pd.DataFrame) -> tuple[dict[str, Any], Any,
         y_test = sim_df.loc[test_mask, target_col]
         candidates = {
             "Ridge (Baseline)": Ridge(alpha=1.0),
-            "Random Forest": RandomForestRegressor(n_estimators=80, max_depth=12, random_state=42, n_jobs=-1),
+            "Random Forest": RandomForestRegressor(n_estimators=80, max_depth=12, random_state=42, n_jobs=1),
             "HistGradientBoosting": HistGradientBoostingRegressor(max_depth=6, max_iter=150, learning_rate=0.07, random_state=42),
         }
         metrics: list[dict[str, Any]] = []
@@ -400,7 +400,7 @@ def _train_predictive_models(sim_df: pd.DataFrame) -> tuple[dict[str, Any], Any,
                 best_model = mdl
                 best_preds = preds
 
-        perm = permutation_importance(best_model, x_test, y_test, n_repeats=5, random_state=42, n_jobs=-1)
+        perm = permutation_importance(best_model, x_test, y_test, n_repeats=5, random_state=42, n_jobs=1)
         imp = sorted(
             [{"feature": f, "importance": round(float(v), 4)} for f, v in zip(feature_cols, perm.importances_mean)],
             key=lambda d: d["importance"],
