@@ -177,6 +177,7 @@ export default function ThreeBuildingTwin({
   const [selectedZone, setSelectedZone] = useState(null)
   const [autoSpin, setAutoSpin] = useState(true)
   const [activePreset, setActivePreset] = useState('overview')
+  const [calibratingId, setCalibratingId] = useState(null)
 
   const active = viewMode === 'optimised' && optimised ? optimised : baseline
   const totalFloors = Math.max(4, Number(buildingMeta?.number_of_floors || 12))
@@ -606,6 +607,7 @@ export default function ThreeBuildingTwin({
 
     objsRef.current = {
       scene,
+      root,
       camera,
       renderer,
       controls,
@@ -723,6 +725,35 @@ export default function ThreeBuildingTwin({
     gsap.to(objs.rim.color, { r: rimCol.r, g: rimCol.g, b: rimCol.b, duration: 0.45 })
     gsap.to(objs.plazaMat.color, { r: plazaTint.r, g: plazaTint.g, b: plazaTint.b, duration: 0.45 })
   }, [theme])
+
+  // Architectural launch & calibration animation whenever a building is mounted or switched
+  useEffect(() => {
+    const objs = objsRef.current
+    const bid = buildingMeta?.building_id
+    if (!objs || !bid || compact) return
+
+    setSelectedZone(null)
+    setActivePreset('overview')
+    setCalibratingId(bid)
+
+    gsap.killTweensOf(objs.root.scale)
+    gsap.killTweensOf(objs.root.position)
+    gsap.killTweensOf(objs.camera.position)
+    gsap.killTweensOf(objs.controls.target)
+
+    objs.root.scale.set(0.95, 0.85, 0.95)
+    objs.root.position.set(0, -0.45, 0)
+    objs.camera.position.set(14.8, 10.2, 16.8)
+    objs.controls.target.set(0.3, 3.6, 0)
+
+    gsap.to(objs.root.scale, { x: 1, y: 1, z: 1, duration: 0.72, ease: 'power3.out' })
+    gsap.to(objs.root.position, { y: 0, duration: 0.72, ease: 'power3.out' })
+    gsap.to(objs.camera.position, { x: 11.6, y: 7.6, z: 13.9, duration: 0.88, ease: 'power3.out' })
+    gsap.to(objs.controls.target, { x: 0.3, y: 4.0, z: 0, duration: 0.85, ease: 'power3.out' })
+
+    const timer = setTimeout(() => setCalibratingId(null), 850)
+    return () => clearTimeout(timer)
+  }, [buildingMeta?.building_id, compact])
 
   // Sync Thermal Red/Blue Heatmap Overlay, Interior Lighting & Occupants with Live Telemetry
   useEffect(() => {
@@ -851,6 +882,13 @@ export default function ThreeBuildingTwin({
 
       <div style={{ position: 'relative', flex: 1, display: 'flex' }}>
         <div ref={mountRef} style={{ flex: 1, width: '100%', minHeight: compact ? 405 : 500, cursor: 'grab' }} />
+
+        {!compact && calibratingId && (
+          <div className="twin-calib-bar font-mono">
+            <span className="twin-calib-dot" />
+            <span>MOUNTING TWIN // {calibratingId} · CALIBRATING THERMAL ZONES</span>
+          </div>
+        )}
 
         {/* Thermal Red / Blue Scale + Floor Heat Navigation Pills */}
         {!compact && thermalOverlay && (

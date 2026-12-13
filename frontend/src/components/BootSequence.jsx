@@ -13,6 +13,8 @@ export default function BootSequence({ onComplete }) {
   const rootRef = useRef(null)
   const barRef = useRef(null)
   const countRef = useRef(null)
+  const onCompleteRef = useRef(onComplete)
+  onCompleteRef.current = onComplete
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -20,9 +22,10 @@ export default function BootSequence({ onComplete }) {
         onComplete: () => {
           gsap.to(rootRef.current, {
             yPercent: -100,
-            duration: 0.52,
+            duration: 0.48,
             ease: 'power3.inOut',
-            onComplete,
+            force3D: true,
+            onComplete: () => onCompleteRef.current?.(),
           })
         },
       })
@@ -31,26 +34,31 @@ export default function BootSequence({ onComplete }) {
       tl.fromTo(
         '.boot-col',
         { scaleY: 0, transformOrigin: 'bottom center' },
-        { scaleY: 1, duration: 0.5, stagger: 0.05, ease: 'expo.out' }
+        { scaleY: 1, duration: 0.45, stagger: 0.045, ease: 'expo.out', force3D: true }
       )
-        .fromTo('.boot-headline', { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out' }, '-=0.35')
-        .fromTo('.boot-line', { x: -12, opacity: 0 }, { x: 0, opacity: 1, duration: 0.22, stagger: 0.12, ease: 'power2.out' }, '-=0.25')
-        .to(barRef.current, { width: '100%', duration: 1.05, ease: 'power2.inOut' }, 0.2)
+        .fromTo('.boot-headline', { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: 'power3.out', force3D: true }, '-=0.3')
+        .fromTo('.boot-line', { x: -10, opacity: 0 }, { x: 0, opacity: 1, duration: 0.2, stagger: 0.1, ease: 'power2.out', force3D: true }, '-=0.22')
+        .fromTo(
+          barRef.current,
+          { scaleX: 0, transformOrigin: 'left center' },
+          { scaleX: 1, duration: 0.95, ease: 'power2.inOut', force3D: true },
+          0.18
+        )
         .to(
           counter,
           {
             val: 100,
-            duration: 1.05,
+            duration: 0.95,
             ease: 'power2.inOut',
             onUpdate: () => {
               if (countRef.current) countRef.current.textContent = `${Math.round(counter.val)}%`
             },
           },
-          0.2
+          0.18
         )
     }, rootRef)
     return () => ctx.revert()
-  }, [onComplete])
+  }, [])
 
   return (
     <div ref={rootRef} className="boot-overlay">
@@ -93,7 +101,7 @@ export default function BootSequence({ onComplete }) {
           <span ref={countRef} style={{ color: 'var(--accent-text)', fontWeight: 700 }}>0%</span>
         </div>
         <div style={{ height: 4, background: 'var(--accent-soft)', borderRadius: 99, overflow: 'hidden' }}>
-          <div ref={barRef} style={{ width: '0%', height: '100%', background: 'linear-gradient(90deg, var(--accent), var(--secondary), var(--coral))' }} />
+          <div ref={barRef} style={{ width: '100%', height: '100%', transform: 'scaleX(0)', transformOrigin: 'left center', background: 'linear-gradient(90deg, var(--accent), var(--secondary), var(--coral))' }} />
         </div>
       </div>
     </div>

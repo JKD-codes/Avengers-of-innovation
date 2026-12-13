@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ArrowRight, Moon, Sun } from 'lucide-react'
 import ThreeBuildingTwin from './ThreeBuildingTwin.jsx'
-import { AdvisorConsoleIcon, ForecastCurveIcon } from './ArchIcons.jsx'
+import { AdvisorConsoleIcon, EcoPulseMark, ForecastCurveIcon } from './ArchIcons.jsx'
 
 const PHRASES = [
   'without sacrificing comfort.',
@@ -75,7 +75,7 @@ export default function LandingView({ simParams, simResult, onEnter, theme = 'da
       {onToggleTheme && (
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div className="brand-emblem">EP</div>
+            <div className="brand-emblem"><EcoPulseMark size={20} /></div>
             <span className="brand-name" style={{ fontSize: 16 }}>EcoPulse Agent</span>
           </div>
           <button

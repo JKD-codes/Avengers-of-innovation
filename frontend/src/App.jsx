@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { CheckCircle2, MessageSquare, Moon, Sun, X, XCircle } from 'lucide-react'
+import { CheckCircle2, ChevronRight, MessageSquare, Moon, Sun, X, XCircle } from 'lucide-react'
 import BootSequence from './components/BootSequence.jsx'
 import LandingView from './components/LandingView.jsx'
 import ThreeBuildingTwin from './components/ThreeBuildingTwin.jsx'
@@ -9,6 +9,7 @@ import {
   AdvisorConsoleIcon,
   ArchTwinIcon,
   ComfortLeafSealIcon,
+  EcoPulseMark,
   FaultPulseIcon,
   ForecastCurveIcon,
 } from './components/ArchIcons.jsx'
@@ -504,7 +505,7 @@ export default function App() {
     <div className="app-shell" ref={workspaceRef}>
       <header className="hud-topbar">
         <div className="brand-cluster" onClick={() => setPhase('landing')} title="Back to Landing Overview">
-          <div className="brand-emblem">EP</div>
+          <div className="brand-emblem"><EcoPulseMark size={20} /></div>
           <div>
             <div className="brand-name">EcoPulse Agent</div>
             <div className="brand-sub">The Intelligence Layer for Greener Buildings</div>
@@ -982,14 +983,19 @@ export default function App() {
         )}
       </main>
 
-      {/* Floating Facility Advisor Chatbot Drawer */}
+      {/* Docked Right Slide-Over Facility Advisor Drawer */}
+      <div
+        className={`chatbot-backdrop ${chatOpen ? 'open' : ''}`}
+        onClick={() => setChatOpen(false)}
+        aria-hidden="true"
+      />
       <aside className={`chatbot-drawer ${chatOpen ? 'open' : ''}`} aria-hidden={!chatOpen}>
         <div className="chatbot-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <AdvisorConsoleIcon size={19} color="var(--accent-text)" />
+            <AdvisorConsoleIcon size={20} color="var(--accent-text)" />
             <div>
-              <div className="panel-title" style={{ fontSize: 16.5 }}>EcoPulse Facility Advisor</div>
-              <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Active: {selectedBuildingId}</div>
+              <div className="panel-title" style={{ fontSize: 17 }}>EcoPulse Facility Advisor</div>
+              <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Active Building: {selectedBuildingId}</div>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1007,41 +1013,7 @@ export default function App() {
         </div>
 
         <div className="chatbot-body">
-          <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
-            {[
-              `Audit ${selectedBuildingId} and explain how to save power safely.`,
-              'Find the top 5 Commercial buildings wasting the most energy.',
-              `Check whether ${selectedBuildingId} has stuffy air or comfort issues.`,
-            ].map((prompt, idx) => (
-              <button
-                key={idx}
-                type="button"
-                className="btn"
-                style={{ fontSize: 13, padding: '7px 12px' }}
-                onClick={() => runAgent(prompt)}
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-
-          <div style={{ display: 'flex', gap: 8 }}>
-            <input
-              className="input"
-              style={{ flex: 1, fontSize: 14, padding: '10px 13px' }}
-              value={agentQuery}
-              onChange={(e) => setAgentQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !agentLoading) runAgent()
-              }}
-              placeholder="Ask in plain English about any Building ID..."
-            />
-            <button type="button" className="btn btn-primary" style={{ fontSize: 14, padding: '10px 16px' }} onClick={() => runAgent()} disabled={agentLoading}>
-              {agentLoading ? 'Checking...' : 'Ask Advisor'}
-            </button>
-          </div>
-
-          {agentResponse && (
+          {agentResponse ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <span className="badge badge-sky" style={{ fontSize: 12.5 }}>{agentResponse.orchestrator}</span>
@@ -1121,17 +1093,119 @@ export default function App() {
                 ))}
               </div>
             </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div
+                style={{
+                  padding: '15px 16px',
+                  borderRadius: 14,
+                  background: 'var(--surface-inset)',
+                  border: '1px solid var(--border)',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                  <span className="font-display" style={{ fontSize: 15, fontWeight: 700 }}>
+                    Live Telemetry Snapshot · {simParams.building_id}
+                  </span>
+                  <span className="badge badge-sky font-mono">{simParams.building_type}</span>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--surface-solid)', border: '1px solid var(--border)' }}>
+                    <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Current Net Grid</div>
+                    <div className="font-mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--accent-text)', marginTop: 2 }}>
+                      {simResult.baseline.net_grid_kw.toFixed(1)} kW
+                    </div>
+                  </div>
+                  <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--surface-solid)', border: '1px solid var(--border)' }}>
+                    <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Comfort Score</div>
+                    <div className="font-mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--secondary-text)', marginTop: 2 }}>
+                      {simResult.baseline.comfort_score}/100
+                    </div>
+                  </div>
+                  <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--surface-solid)', border: '1px solid var(--border)' }}>
+                    <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Indoor Climate</div>
+                    <div className="font-mono" style={{ fontSize: 15.5, fontWeight: 700, marginTop: 2 }}>
+                      {simResult.baseline.indoor_temp_c}°C · {Math.round(simParams.indoor_humidity_pct)}% RH
+                    </div>
+                  </div>
+                  <div style={{ padding: '10px 12px', borderRadius: 10, background: 'var(--surface-solid)', border: '1px solid var(--border)' }}>
+                    <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Fresh Air CO₂</div>
+                    <div className="font-mono" style={{ fontSize: 15.5, fontWeight: 700, marginTop: 2 }}>
+                      {Math.round(simResult.baseline.co2_ppm)} ppm
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+                <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>
+                  Suggested Audits
+                </div>
+                {[
+                  {
+                    title: `Audit ${selectedBuildingId} & Cut Waste Safely`,
+                    desc: 'Runs anomaly screening, ASHRAE checks, and simulated kW reduction.',
+                    prompt: `Audit ${selectedBuildingId} and explain how to save power safely.`,
+                  },
+                  {
+                    title: 'Find Top 5 Commercial Waste Leaders',
+                    desc: 'Queries all 9,400 buildings for the highest energy-mismatch opportunities.',
+                    prompt: 'Find the top 5 Commercial buildings wasting the most energy.',
+                  },
+                  {
+                    title: `Check Air Quality & Comfort for ${selectedBuildingId}`,
+                    desc: 'Inspects CO₂ ppm, PM2.5, and thermal limits before reducing HVAC.',
+                    prompt: `Check whether ${selectedBuildingId} has stuffy air or comfort issues.`,
+                  },
+                ].map((item, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    className="advisor-prompt-card"
+                    onClick={() => runAgent(item.prompt)}
+                  >
+                    <div>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-main)' }}>{item.title}</div>
+                      <div style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 2 }}>{item.desc}</div>
+                    </div>
+                    <ChevronRight size={17} style={{ color: 'var(--accent-text)', flexShrink: 0 }} />
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
+        </div>
+
+        <div className="chatbot-footer">
+          <div style={{ display: 'flex', gap: 9, alignItems: 'flex-end' }}>
+            <textarea
+              className="input"
+              rows={2}
+              style={{ flex: 1, fontSize: 14, padding: '10px 13px', resize: 'none', lineHeight: 1.45 }}
+              value={agentQuery}
+              onChange={(e) => setAgentQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey && !agentLoading) {
+                  e.preventDefault()
+                  runAgent()
+                }
+              }}
+              placeholder="Ask in plain English about any Building ID..."
+            />
+            <button type="button" className="btn btn-primary" style={{ fontSize: 14, padding: '12px 18px', alignSelf: 'stretch' }} onClick={() => runAgent()} disabled={agentLoading}>
+              {agentLoading ? 'Checking...' : 'Ask Advisor'}
+            </button>
+          </div>
         </div>
       </aside>
 
       <button
         type="button"
-        className="chatbot-fab"
-        aria-label={chatOpen ? 'Close Facility Advisor Chatbot' : 'Open Facility Advisor Chatbot'}
-        onClick={() => setChatOpen((o) => !o)}
+        className={`chatbot-fab ${chatOpen ? 'hidden' : ''}`}
+        aria-label="Open Facility Advisor Chatbot"
+        onClick={() => setChatOpen(true)}
       >
-        {chatOpen ? <X size={23} /> : <MessageSquare size={23} />}
+        <MessageSquare size={23} />
       </button>
     </div>
   )

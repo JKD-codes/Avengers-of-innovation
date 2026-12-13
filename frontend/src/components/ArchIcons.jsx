@@ -1,5 +1,17 @@
 import React from 'react'
 
+export function EcoPulseMark({ size = 20 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <path d="M5 20V6l7-3 7 3v14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M3 20h18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M8.5 8.5h7" stroke="#F5B942" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M7.5 13h2.2l1.4-2.4 1.8 4.4 1.4-2H16.5" stroke="#B9E769" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M10 20v-3h4v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 export function ArchTwinIcon({ size = 16, color = 'currentColor' }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
