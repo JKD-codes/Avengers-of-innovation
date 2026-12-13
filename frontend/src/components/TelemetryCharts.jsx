@@ -136,7 +136,7 @@ export function LoadTendencyChart({ data }) {
       </svg>
       <div style={{ display: 'flex', gap: 14, justifyContent: 'center', fontSize: 10.5, color: 'var(--text-muted)' }}>
         <span><span style={{ color: 'var(--accent-text)' }}>■</span> Before Fix</span>
-        <span><span style={{ color: 'var(--secondary-text)' }}>●</span> After EcoPulse</span>
+        <span><span style={{ color: 'var(--secondary-text)' }}>●</span> After Alveo</span>
       </div>
     </div>
   )

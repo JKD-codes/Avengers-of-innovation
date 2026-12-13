@@ -9,7 +9,6 @@ import {
   AdvisorConsoleIcon,
   ArchTwinIcon,
   ComfortLeafSealIcon,
-  EcoPulseMark,
   FaultPulseIcon,
   ForecastCurveIcon,
 } from './components/ArchIcons.jsx'
@@ -39,7 +38,7 @@ function describeBuildingVerdict(simParams, simResult) {
     imp.net_grid_saved_kw >= 0
       ? `cut grid load by ${imp.net_grid_saved_kw.toFixed(1)} kW (${imp.net_grid_reduction_pct}%)`
       : `add fresh air (${Math.abs(imp.net_grid_saved_kw).toFixed(1)} kW)`
-  return `${simParams.building_id} (${simParams.building_type}) is ${Math.round(simParams.occupancy_rate_pct)}% occupied, ${tempNote}${co2Note} — EcoPulse can ${deltaWord} while keeping Comfort at ${o.comfort_score}/100.`
+  return `${simParams.building_id} (${simParams.building_type}) is ${Math.round(simParams.occupancy_rate_pct)}% occupied, ${tempNote}${co2Note} — Alveo can ${deltaWord} while keeping Comfort at ${o.comfort_score}/100.`
 }
 
 function renderInlineMarkdown(text) {
@@ -468,7 +467,7 @@ export default function App() {
     return (
       <div className="app-shell" style={{ display: 'grid', placeItems: 'center', minHeight: '100vh' }}>
         <div className="bms-card" style={{ maxWidth: 420, textAlign: 'center' }}>
-          <h2 className="font-display" style={{ margin: '0 0 8px' }}>Mounting EcoPulse Twin...</h2>
+          <h2 className="font-display" style={{ margin: '0 0 8px' }}>Mounting Alveo Twin...</h2>
           <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: 0 }}>
             Loading 9,400 building records and comfort safety checks.
           </p>
@@ -505,9 +504,11 @@ export default function App() {
     <div className="app-shell" ref={workspaceRef}>
       <header className="hud-topbar">
         <div className="brand-cluster" onClick={() => setPhase('landing')} title="Back to Landing Overview">
-          <div className="brand-emblem"><EcoPulseMark size={20} /></div>
+          <div className="brand-emblem">
+            <img src="/brand-logo.jpg" alt="Alveo logo" className="brand-logo-img" />
+          </div>
           <div>
-            <div className="brand-name">EcoPulse Agent</div>
+            <div className="brand-name">Alveo Agent</div>
             <div className="brand-sub">The Intelligence Layer for Greener Buildings</div>
           </div>
         </div>
@@ -994,7 +995,7 @@ export default function App() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <AdvisorConsoleIcon size={20} color="var(--accent-text)" />
             <div>
-              <div className="panel-title" style={{ fontSize: 17 }}>EcoPulse Facility Advisor</div>
+              <div className="panel-title" style={{ fontSize: 17 }}>Alveo Facility Advisor</div>
               <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>Active Building: {selectedBuildingId}</div>
             </div>
           </div>

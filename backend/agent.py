@@ -283,7 +283,7 @@ def _run_groq_tool_loop(
         {
             "role": "system",
             "content": (
-                "You are EcoPulse Facility Advisor, an expert green-building HVAC and energy engineer. "
+                "You are Alveo Facility Advisor, an expert green-building HVAC and energy engineer. "
                 "ALWAYS call the provided Python tools to inspect real building telemetry, anomalies, comfort, and optimisation outputs "
                 "before answering. Cite ONLY exact numbers returned by tools. Never invent figures, never claim autonomous physical HVAC "
                 "actuation, and state clearly that energy changes are simulated estimates requiring human approval. Keep your response "
@@ -433,7 +433,7 @@ def generate_building_ai_brief(
         "source": "Deterministic Fallback",
         "brief": (
             f"{building_id} is {round(b_data['occupancy_rate_pct'])}% occupied at {opt['baseline']['indoor_temp_c']}°C "
-            f"drawing {opt['baseline']['net_grid_kw']:.0f} kW. EcoPulse recommends {len(opt['recommendations'])} "
+            f"drawing {opt['baseline']['net_grid_kw']:.0f} kW. Alveo recommends {len(opt['recommendations'])} "
             f"safe adjustments (~{imp['net_grid_saved_kw']:+.1f} kW) while moving comfort to {opt['optimised']['comfort_score']}/100."
         ),
     }

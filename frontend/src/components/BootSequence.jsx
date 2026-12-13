@@ -64,25 +64,30 @@ export default function BootSequence({ onComplete }) {
     <div ref={rootRef} className="boot-overlay">
       <div className="boot-grid-bg" />
       <div style={{ position: 'relative', maxWidth: 560, width: '100%' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6, height: 52, marginBottom: 22 }}>
-          {[28, 46, 54, 42, 30, 48, 36].map((h, i) => (
-            <div
-              key={i}
-              className="boot-col"
-              style={{
-                width: 8,
-                height: h,
-                borderRadius: 3,
-                background: i === 2 ? 'var(--coral)' : i % 2 === 0 ? 'var(--accent)' : 'var(--secondary)',
-              }}
-            />
-          ))}
-          <div className="boot-headline" style={{ marginLeft: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 22 }}>
+          <div className="brand-emblem" style={{ width: 52, height: 52, borderRadius: 14 }}>
+            <img src="/brand-logo.jpg" alt="Alveo logo" className="brand-logo-img" />
+          </div>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 5, height: 46 }}>
+            {[24, 38, 46, 36, 26, 42, 32].map((h, i) => (
+              <div
+                key={i}
+                className="boot-col"
+                style={{
+                  width: 6,
+                  height: h,
+                  borderRadius: 3,
+                  background: i === 2 ? 'var(--coral)' : i % 2 === 0 ? 'var(--accent)' : 'var(--secondary)',
+                }}
+              />
+            ))}
+          </div>
+          <div className="boot-headline" style={{ marginLeft: 4 }}>
             <div style={{ fontSize: 10.5, letterSpacing: '0.18em', color: 'var(--accent-text)' }} className="font-mono">
               SMART BUILDING INTELLIGENCE // BOOT
             </div>
             <h1 style={{ margin: '2px 0 0', fontSize: 30, fontWeight: 800, color: 'var(--text-main)' }}>
-              EcoPulse Agent
+              Alveo Agent
             </h1>
           </div>
         </div>
