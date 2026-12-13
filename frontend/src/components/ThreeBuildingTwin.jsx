@@ -137,88 +137,104 @@ function makeScreenTexture(accent = '#38bdf8') {
   return tex
 }
 
-function createIndoorPlant(x, y, z) {
-  const grp = new THREE.Group()
-  grp.position.set(x, y, z)
-  const pot = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.16, 0.12, 0.3, 12),
-    new THREE.MeshStandardMaterial({ color: '#d6d3d1', roughness: 0.65 })
-  )
-  pot.position.y = 0.15
-  grp.add(pot)
-
-  const soil = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.145, 0.145, 0.03, 12),
-    new THREE.MeshStandardMaterial({ color: '#2b211a', roughness: 0.9 })
-  )
-  soil.position.y = 0.295
-  grp.add(soil)
-
-  const stemMat = new THREE.MeshStandardMaterial({ color: '#3f2e21' })
-  const leafMat = new THREE.MeshStandardMaterial({ color: '#3f7a4b', roughness: 0.7 })
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.42, 8), stemMat)
-  stem.position.y = 0.42
-  grp.add(stem)
-
-  const leafPos = [
-    [0, 0.66, 0, 0.17],
-    [-0.13, 0.56, 0.08, 0.13],
-    [0.13, 0.58, -0.07, 0.13],
-    [0.05, 0.74, 0.09, 0.12],
-    [-0.06, 0.69, -0.1, 0.11],
+function createInteriorBuilders() {
+  const potGeo = new THREE.CylinderGeometry(0.16, 0.12, 0.3, 12)
+  const soilGeo = new THREE.CylinderGeometry(0.145, 0.145, 0.03, 12)
+  const stemGeo = new THREE.CylinderGeometry(0.02, 0.03, 0.42, 8)
+  const leafGeos = [
+    new THREE.SphereGeometry(0.17, 8, 6),
+    new THREE.SphereGeometry(0.13, 8, 6),
+    new THREE.SphereGeometry(0.13, 8, 6),
+    new THREE.SphereGeometry(0.12, 8, 6),
+    new THREE.SphereGeometry(0.11, 8, 6),
   ]
-  leafPos.forEach(([lx, ly, lz, r]) => {
-    const leaf = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), leafMat)
-    leaf.scale.set(1.25, 0.6, 0.9)
-    leaf.position.set(lx, ly, lz)
-    grp.add(leaf)
-  })
-  return grp
-}
+  const potMat = new THREE.MeshStandardMaterial({ color: '#d6d3d1', roughness: 0.65 })
+  const soilMat = new THREE.MeshStandardMaterial({ color: '#2b211a', roughness: 0.9 })
+  const pStemMat = new THREE.MeshStandardMaterial({ color: '#3f2e21' })
+  const leafMat = new THREE.MeshStandardMaterial({ color: '#3f7a4b', roughness: 0.7 })
 
-function createErgonomicChair(x, y, z, rotY = 0) {
-  const grp = new THREE.Group()
-  grp.position.set(x, y, z)
-  grp.rotation.y = rotY
-  const darkMat = new THREE.MeshStandardMaterial({ color: '#1b2432', roughness: 0.6 })
-  const chromeMat = new THREE.MeshStandardMaterial({ color: '#94a3b8', metalness: 0.82, roughness: 0.22 })
+  const spokeGeo = new THREE.BoxGeometry(0.024, 0.024, 0.19)
+  const chairStemGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.27, 8)
+  const seatGeo = new THREE.BoxGeometry(0.32, 0.055, 0.3)
+  const backGeo = new THREE.BoxGeometry(0.28, 0.4, 0.045)
+  const armGeo = new THREE.BoxGeometry(0.035, 0.03, 0.2)
+  const chairDarkMat = new THREE.MeshStandardMaterial({ color: '#1b2432', roughness: 0.6 })
+  const chairChromeMat = new THREE.MeshStandardMaterial({ color: '#94a3b8', metalness: 0.82, roughness: 0.22 })
 
-  for (let i = 0; i < 5; i++) {
-    const angle = (i * Math.PI * 2) / 5
-    const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.024, 0.19), chromeMat)
-    spoke.position.set(Math.sin(angle) * 0.09, 0.03, Math.cos(angle) * 0.09)
-    spoke.rotation.y = angle
-    grp.add(spoke)
-  }
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.27, 8), chromeMat)
-  stem.position.y = 0.17
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.055, 0.3), darkMat)
-  seat.position.y = 0.32
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.4, 0.045), darkMat)
-  back.position.set(0, 0.54, -0.13)
-  back.rotation.x = -0.12
-  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.03, 0.2), darkMat)
-  armL.position.set(-0.16, 0.44, -0.02)
-  const armR = armL.clone()
-  armR.position.x = 0.16
-  grp.add(stem, seat, back, armL, armR)
-  return grp
-}
-
-function createOccupantSilhouette(x, y, z, rotY = -Math.PI / 2) {
-  const grp = new THREE.Group()
-  grp.position.set(x, y, z)
-  grp.rotation.y = rotY
+  const torsoGeo = new THREE.CylinderGeometry(0.11, 0.09, 0.38, 10)
+  const shoulderGeo = new THREE.BoxGeometry(0.3, 0.1, 0.13)
+  const headGeo = new THREE.SphereGeometry(0.085, 10, 8)
   const suitMat = new THREE.MeshStandardMaterial({ color: '#2b394a', roughness: 0.7 })
   const headMat = new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.65 })
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.38, 10), suitMat)
-  torso.position.y = 0.56
-  const shoulders = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.1, 0.13), suitMat)
-  shoulders.position.y = 0.71
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), headMat)
-  head.position.set(0, 0.87, 0.01)
-  grp.add(torso, shoulders, head)
-  return grp
+
+  const leafOffsets = [
+    [0, 0.66, 0],
+    [-0.13, 0.56, 0.08],
+    [0.13, 0.58, -0.07],
+    [0.05, 0.74, 0.09],
+    [-0.06, 0.69, -0.1],
+  ]
+
+  const createIndoorPlant = (x, y, z) => {
+    const grp = new THREE.Group()
+    grp.position.set(x, y, z)
+    const pot = new THREE.Mesh(potGeo, potMat)
+    pot.position.y = 0.15
+    const soil = new THREE.Mesh(soilGeo, soilMat)
+    soil.position.y = 0.295
+    const stem = new THREE.Mesh(stemGeo, pStemMat)
+    stem.position.y = 0.42
+    grp.add(pot, soil, stem)
+    leafOffsets.forEach(([lx, ly, lz], idx) => {
+      const leaf = new THREE.Mesh(leafGeos[idx], leafMat)
+      leaf.scale.set(1.25, 0.6, 0.9)
+      leaf.position.set(lx, ly, lz)
+      grp.add(leaf)
+    })
+    return grp
+  }
+
+  const createErgonomicChair = (x, y, z, rotY = 0) => {
+    const grp = new THREE.Group()
+    grp.position.set(x, y, z)
+    grp.rotation.y = rotY
+    for (let i = 0; i < 5; i++) {
+      const angle = (i * Math.PI * 2) / 5
+      const spoke = new THREE.Mesh(spokeGeo, chairChromeMat)
+      spoke.position.set(Math.sin(angle) * 0.09, 0.03, Math.cos(angle) * 0.09)
+      spoke.rotation.y = angle
+      grp.add(spoke)
+    }
+    const stem = new THREE.Mesh(chairStemGeo, chairChromeMat)
+    stem.position.y = 0.17
+    const seat = new THREE.Mesh(seatGeo, chairDarkMat)
+    seat.position.y = 0.32
+    const back = new THREE.Mesh(backGeo, chairDarkMat)
+    back.position.set(0, 0.54, -0.13)
+    back.rotation.x = -0.12
+    const armL = new THREE.Mesh(armGeo, chairDarkMat)
+    armL.position.set(-0.16, 0.44, -0.02)
+    const armR = new THREE.Mesh(armGeo, chairDarkMat)
+    armR.position.set(0.16, 0.44, -0.02)
+    grp.add(stem, seat, back, armL, armR)
+    return grp
+  }
+
+  const createOccupantSilhouette = (x, y, z, rotY = -Math.PI / 2) => {
+    const grp = new THREE.Group()
+    grp.position.set(x, y, z)
+    grp.rotation.y = rotY
+    const torso = new THREE.Mesh(torsoGeo, suitMat)
+    torso.position.y = 0.56
+    const shoulders = new THREE.Mesh(shoulderGeo, suitMat)
+    shoulders.position.y = 0.71
+    const head = new THREE.Mesh(headGeo, headMat)
+    head.position.set(0, 0.87, 0.01)
+    grp.add(torso, shoulders, head)
+    return grp
+  }
+
+  return { createIndoorPlant, createErgonomicChair, createOccupantSilhouette }
 }
 
 export default function ThreeBuildingTwin({
@@ -296,8 +312,8 @@ export default function ThreeBuildingTwin({
     const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 150)
     camera.position.set(11.6, 7.6, 13.9)
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
     renderer.setSize(width, height)
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -349,14 +365,15 @@ export default function ThreeBuildingTwin({
 
     const steelMat = new THREE.MeshStandardMaterial({ color: '#1e2733', roughness: 0.38, metalness: 0.72 })
     const slabMat = new THREE.MeshStandardMaterial({ color: '#2b3646', roughness: 0.48, metalness: 0.45 })
-    const glassMat = new THREE.MeshPhysicalMaterial({
+    const glassMat = new THREE.MeshStandardMaterial({
       color: '#a8d1f0',
       transparent: true,
       opacity: 0.14,
       roughness: 0.08,
-      metalness: 0.2,
+      metalness: 0.32,
       depthWrite: false,
     })
+    const { createIndoorPlant, createErgonomicChair, createOccupantSilhouette } = createInteriorBuilders()
 
     const buildingW = 7.6
     const buildingD = 4.9
@@ -465,6 +482,7 @@ export default function ThreeBuildingTwin({
     thermalZoneMats.plant = plantThermMat
     const plantThermBox = new THREE.Mesh(new THREE.BoxGeometry(buildingW - 0.1, levelHeight - 0.22, buildingD - 0.1), plantThermMat)
     plantThermBox.position.set(0, levelHeight * 0.5, 0)
+    plantThermBox.renderOrder = 2
     root.add(plantThermBox)
 
     const plantHit = new THREE.Mesh(
@@ -490,7 +508,27 @@ export default function ThreeBuildingTwin({
     const ductMat = new THREE.MeshStandardMaterial({ color: '#7d8da1', metalness: 0.72, roughness: 0.32 })
     const screenMatA = new THREE.MeshBasicMaterial({ map: screenTexA })
     const screenMatB = new THREE.MeshBasicMaterial({ map: screenTexB })
-    const partitionGlassMat = new THREE.MeshPhysicalMaterial({ color: '#b7d4e8', transparent: true, opacity: 0.24, roughness: 0.08 })
+    const deskTaskLedMat = new THREE.MeshBasicMaterial({ color: '#fde68a' })
+    const partitionGlassMat = new THREE.MeshStandardMaterial({
+      color: '#b7d4e8',
+      transparent: true,
+      opacity: 0.24,
+      roughness: 0.1,
+      metalness: 0.28,
+      depthWrite: false,
+    })
+    const frostedBandMat = new THREE.MeshBasicMaterial({
+      color: '#e2e8f0',
+      transparent: true,
+      opacity: 0.3,
+      depthWrite: false,
+    })
+    const branchDuctGeo = new THREE.BoxGeometry(0.18, 0.11, 2.35)
+    const diffuserGeo = new THREE.CylinderGeometry(0.16, 0.2, 0.04, 12)
+    const slatGeo = new THREE.BoxGeometry(0.05, levelHeight - 0.34, 0.035)
+    const rodGeo = new THREE.CylinderGeometry(0.01, 0.01, 0.16, 6)
+    const backWallMat = new THREE.MeshStandardMaterial({ color: '#45382b', emissive: '#6e4e2a', emissiveIntensity: 0.34, roughness: 0.85 })
+    const ceilMat = new THREE.MeshBasicMaterial({ color: '#ffe5b8' })
 
     for (let lvl = 1; lvl <= 3; lvl++) {
       const baseY = lvl * levelHeight
@@ -507,6 +545,7 @@ export default function ThreeBuildingTwin({
       thermalZoneMats[`level${lvl}`] = thermMat
       const thermBox = new THREE.Mesh(new THREE.BoxGeometry(buildingW - 0.12, levelHeight - 0.24, buildingD - 0.12), thermMat)
       thermBox.position.set(0, baseY + levelHeight * 0.5, 0)
+      thermBox.renderOrder = 2
       root.add(thermBox)
 
       // Exposed Galvanized Overhead HVAC Supply Ducts + VAV Diffusers
@@ -514,23 +553,22 @@ export default function ThreeBuildingTwin({
       mainDuct.position.set(-0.1, baseY + levelHeight - 0.21, -1.65)
       root.add(mainDuct)
       ;[-2.2, -0.8, 0.95, 2.35].forEach((vx) => {
-        const branchDuct = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.11, 2.35), ductMat)
+        const branchDuct = new THREE.Mesh(branchDuctGeo, ductMat)
         branchDuct.position.set(vx, baseY + levelHeight - 0.21, -0.5)
-        const diffuser = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.04, 12), metalMat)
+        const diffuser = new THREE.Mesh(diffuserGeo, metalMat)
         diffuser.position.set(vx, baseY + levelHeight - 0.27, 0.2)
         root.add(branchDuct, diffuser)
       })
 
       // Suspended Linear LED Pendant Light Fixtures + Thin Steel Hanger Rods
-      const ceilMat = new THREE.MeshBasicMaterial({ color: '#ffe5b8' })
       const pendPositions = [-1.95, 0.95, 2.35]
       pendPositions.forEach((px) => {
         const fixture = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 2.65), ceilMat)
         fixture.position.set(px, baseY + levelHeight - 0.28, 0.05)
-        const rodF = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.16, 6), metalMat)
+        const rodF = new THREE.Mesh(rodGeo, metalMat)
         rodF.position.set(px, baseY + levelHeight - 0.19, 1.0)
-        const rodB = rodF.clone()
-        rodB.position.z = -0.9
+        const rodB = new THREE.Mesh(rodGeo, metalMat)
+        rodB.position.set(px, baseY + levelHeight - 0.19, -0.9)
         root.add(fixture, rodF, rodB)
       })
 
@@ -542,26 +580,30 @@ export default function ThreeBuildingTwin({
       // Back Feature Wall + Architectural Timber Acoustic Slats
       const backGlowWall = new THREE.Mesh(
         new THREE.PlaneGeometry(buildingW - 0.3, levelHeight - 0.28),
-        new THREE.MeshStandardMaterial({ color: '#45382b', emissive: '#6e4e2a', emissiveIntensity: 0.34, roughness: 0.85 })
+        backWallMat
       )
       backGlowWall.position.set(0, baseY + levelHeight * 0.5, -buildingD / 2 + 0.14)
       root.add(backGlowWall)
       for (let sx = -3.3; sx <= 3.3; sx += 0.32) {
-        const slat = new THREE.Mesh(new THREE.BoxGeometry(0.05, levelHeight - 0.34, 0.035), woodSlatMat)
+        const slat = new THREE.Mesh(slatGeo, woodSlatMat)
         slat.position.set(sx, baseY + levelHeight * 0.5, -buildingD / 2 + 0.16)
         root.add(slat)
       }
 
-      // Framed Glass Interior Partition + Aluminum Mullions & Door Handle
+      // Framed Glass Interior Partition + Frosted Privacy Band + Aluminum Mullions & Door Handle
       const divider = new THREE.Mesh(new THREE.BoxGeometry(0.035, levelHeight - 0.24, buildingD - 0.35), partitionGlassMat)
       divider.position.set(-0.2, baseY + levelHeight * 0.5, 0)
+      divider.renderOrder = 1
+      const frostedBand = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.32, buildingD - 0.35), frostedBandMat)
+      frostedBand.position.set(-0.2, baseY + 0.92, 0)
+      frostedBand.renderOrder = 1
       const divFrameF = new THREE.Mesh(new THREE.BoxGeometry(0.07, levelHeight - 0.24, 0.07), steelMat)
       divFrameF.position.set(-0.2, baseY + levelHeight * 0.5, buildingD / 2 - 0.2)
       const divFrameM = new THREE.Mesh(new THREE.BoxGeometry(0.06, levelHeight - 0.24, 0.05), steelMat)
       divFrameM.position.set(-0.2, baseY + levelHeight * 0.5, 0.55)
       const doorHandle = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.36, 0.03), metalMat)
       doorHandle.position.set(-0.2, baseY + 0.88, 1.35)
-      root.add(divider, divFrameF, divFrameM, doorHandle)
+      root.add(divider, frostedBand, divFrameF, divFrameM, doorHandle)
 
       // Floor-Specific Left Wing Interior (F1 Reception Lounge, F2 Executive Conference, F3 Engineering Studio)
       if (lvl === 1) {
@@ -612,18 +654,20 @@ export default function ThreeBuildingTwin({
         })
       }
 
-      // Open Workspace Dual-Monitor Desks + Acoustic Felt Dividers + Chairs + Occupants
+      // Open Workspace Dual-Monitor Desks + Acoustic Felt Dividers + Task LED Strip + Chairs + Occupants
       const deskXs = [0.95, 2.35]
       deskXs.forEach((dx, dIdx) => {
         const desk = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.055, 2.25), deskTopMat)
         desk.position.set(dx, baseY + 0.52, -0.05)
         const privacyScreen = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.32, 2.15), feltMat)
         privacyScreen.position.set(dx - 0.34, baseY + 0.68, -0.05)
+        const taskStrip = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.02, 1.9), deskTaskLedMat)
+        taskStrip.position.set(dx - 0.31, baseY + 0.62, -0.05)
         const legA = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.4, 0.06), steelMat)
         legA.position.set(dx, baseY + 0.32, 0.96)
         const legB = legA.clone()
         legB.position.z = -1.06
-        root.add(desk, privacyScreen, legA, legB)
+        root.add(desk, privacyScreen, taskStrip, legA, legB)
 
         const monZs = [-0.55, 0.45]
         monZs.forEach((mz, mIdx) => {
@@ -713,15 +757,19 @@ export default function ThreeBuildingTwin({
 
     const glassFront = new THREE.Mesh(new THREE.PlaneGeometry(buildingW + stairW, roofY), glassMat)
     glassFront.position.set(stairW / 2, roofY / 2, buildingD / 2 + 0.02)
+    glassFront.renderOrder = 3
     const glassBack = glassFront.clone()
     glassBack.rotation.y = Math.PI
     glassBack.position.z = -buildingD / 2 - 0.02
+    glassBack.renderOrder = 3
     const glassLeft = new THREE.Mesh(new THREE.PlaneGeometry(buildingD, roofY), glassMat)
     glassLeft.rotation.y = -Math.PI / 2
     glassLeft.position.set(-buildingW / 2 - 0.02, roofY / 2, 0)
+    glassLeft.renderOrder = 3
     const glassRight = glassLeft.clone()
     glassRight.rotation.y = Math.PI / 2
     glassRight.position.x = buildingW / 2 + stairW + 0.02
+    glassRight.renderOrder = 3
     root.add(glassFront, glassBack, glassLeft, glassRight)
 
     // Glowing MEP Conduit Traces
@@ -807,6 +855,34 @@ export default function ThreeBuildingTwin({
     renderer.domElement.addEventListener('pointerdown', onDown)
     renderer.domElement.addEventListener('pointerup', onUp)
 
+    let cachedCont = { w: width, h: height, left: 0, top: 0 }
+    const cachedBadgeCenters = {}
+    let lastCamSig = ''
+
+    const measureCalloutLayout = () => {
+      if (!container) return
+      const contRect = container.getBoundingClientRect()
+      cachedCont = {
+        w: contRect.width || 720,
+        h: contRect.height || (compact ? 420 : 545),
+        left: contRect.left,
+        top: contRect.top,
+      }
+      if (!compact) {
+        Object.keys(anchors).forEach((key) => {
+          const badgeEl = badgeRefs.current[key]
+          if (badgeEl) {
+            const br = badgeEl.getBoundingClientRect()
+            cachedBadgeCenters[key] = {
+              bx: br.left - contRect.left + br.width / 2,
+              by: br.top - contRect.top + br.height / 2,
+            }
+          }
+        })
+      }
+      lastCamSig = ''
+    }
+
     const onResize = () => {
       if (!container) return
       const w = container.clientWidth || 720
@@ -814,8 +890,10 @@ export default function ThreeBuildingTwin({
       camera.aspect = w / h
       camera.updateProjectionMatrix()
       renderer.setSize(w, h)
+      measureCalloutLayout()
     }
     window.addEventListener('resize', onResize)
+    const measureTimer = setTimeout(measureCalloutLayout, 180)
 
     let raf = 0
     const tmpVec = new THREE.Vector3()
@@ -827,35 +905,47 @@ export default function ThreeBuildingTwin({
       renderer.render(scene, camera)
 
       if (!compact) {
-        const contRect = container.getBoundingClientRect()
-        const cw = contRect.width || 720
-        const ch = contRect.height || 545
-        Object.entries(anchors).forEach(([key, vec]) => {
-          tmpVec.copy(vec).project(camera)
-          const sx = (tmpVec.x * 0.5 + 0.5) * cw
-          const sy = (-tmpVec.y * 0.5 + 0.5) * ch
-          const lineEl = lineRefs.current[key]
-          const badgeEl = badgeRefs.current[key]
-          if (lineEl && badgeEl) {
-            const br = badgeEl.getBoundingClientRect()
-            const bx = br.left - contRect.left + br.width / 2
-            const by = br.top - contRect.top + br.height / 2
-            lineEl.setAttribute('x1', bx.toFixed(1))
-            lineEl.setAttribute('y1', by.toFixed(1))
-            lineEl.setAttribute('x2', sx.toFixed(1))
-            lineEl.setAttribute('y2', sy.toFixed(1))
-          }
-        })
+        const camSig = `${camera.position.x.toFixed(3)},${camera.position.y.toFixed(3)},${camera.position.z.toFixed(3)}|${controls.target.x.toFixed(3)},${controls.target.y.toFixed(3)},${controls.target.z.toFixed(3)}`
+        if (camSig !== lastCamSig) {
+          lastCamSig = camSig
+          const cw = cachedCont.w
+          const ch = cachedCont.h
+          Object.entries(anchors).forEach(([key, vec]) => {
+            tmpVec.copy(vec).project(camera)
+            const sx = (tmpVec.x * 0.5 + 0.5) * cw
+            const sy = (-tmpVec.y * 0.5 + 0.5) * ch
+            const lineEl = lineRefs.current[key]
+            const bc = cachedBadgeCenters[key]
+            if (lineEl && bc) {
+              lineEl.setAttribute('x1', bc.bx.toFixed(1))
+              lineEl.setAttribute('y1', bc.by.toFixed(1))
+              lineEl.setAttribute('x2', sx.toFixed(1))
+              lineEl.setAttribute('y2', sy.toFixed(1))
+            }
+          })
+        }
       }
     }
+    measureCalloutLayout()
     animate()
 
     return () => {
       cancelAnimationFrame(raf)
+      clearTimeout(measureTimer)
       window.removeEventListener('resize', onResize)
       renderer.domElement.removeEventListener('pointerdown', onDown)
       renderer.domElement.removeEventListener('pointerup', onUp)
       controls.dispose()
+      scene.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose()
+        if (obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material]
+          mats.forEach((m) => {
+            if (m.map) m.map.dispose()
+            m.dispose()
+          })
+        }
+      })
       renderer.dispose()
     }
   }, [compact])
