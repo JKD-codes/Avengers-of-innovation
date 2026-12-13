@@ -134,7 +134,7 @@ def overview() -> dict[str, Any]:
     )
 
     top_risk = []
-    for _, r in df.sort_values("Combined_Risk_Score", ascending=False).head(12).iterrows():
+    for _, r in df.sort_values(["Combined_Risk_Score", "Building_ID"], ascending=[False, True]).head(12).iterrows():
         ev = build_anomaly_evidence(r)
         top_risk.append({
             "building_id": str(r["Building_ID"]),
@@ -177,6 +177,7 @@ def list_buildings(
     lifecycle_stage: str = Query("All"),
     anomalous_only: bool = Query(False),
     search: str = Query(""),
+    sort_by: str = Query("building_id"),
     limit: int = Query(10, ge=1, le=100),
     offset: int = Query(0, ge=0),
 ) -> dict[str, Any]:
@@ -193,7 +194,11 @@ def list_buildings(
         sub = sub[sub["Building_ID"].str.contains(q, na=False)]
 
     total_matching = int(len(sub))
-    sub = sub.sort_values("Combined_Risk_Score", ascending=False).iloc[offset : offset + limit]
+    if sort_by == "risk_desc":
+        sub = sub.sort_values(["Combined_Risk_Score", "Building_ID"], ascending=[False, True])
+    else:
+        sub = sub.sort_values("Building_ID", ascending=True)
+    sub = sub.iloc[offset : offset + limit]
     rows = []
     for _, r in sub.iterrows():
         ev = build_anomaly_evidence(r)

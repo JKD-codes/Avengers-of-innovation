@@ -4,7 +4,7 @@ import { CheckCircle2, MessageSquare, Moon, Sun, X, XCircle } from 'lucide-react
 import BootSequence from './components/BootSequence.jsx'
 import LandingView from './components/LandingView.jsx'
 import ThreeBuildingTwin from './components/ThreeBuildingTwin.jsx'
-import { BuildingSelect, TactileSlider } from './components/BuildingSelect.jsx'
+import { BuildingSelect, FilterSelect, TactileSlider } from './components/BuildingSelect.jsx'
 import {
   AdvisorConsoleIcon,
   ArchTwinIcon,
@@ -250,6 +250,7 @@ export default function App() {
   const [filterType, setFilterType] = useState('All')
   const [filterAnomOnly, setFilterAnomOnly] = useState(true)
   const [searchText, setSearchText] = useState('')
+  const [sortBy, setSortBy] = useState('building_id')
   const [page, setPage] = useState(1)
   const [totalMatching, setTotalMatching] = useState(0)
   const [buildingsLoading, setBuildingsLoading] = useState(false)
@@ -325,6 +326,7 @@ export default function App() {
       building_type: filterType,
       anomalous_only: String(filterAnomOnly),
       search: searchText,
+      sort_by: sortBy,
       limit: String(PAGE_SIZE),
       offset: String((page - 1) * PAGE_SIZE),
     })
@@ -341,7 +343,7 @@ export default function App() {
         if (!controller.signal.aborted) setBuildingsLoading(false)
       })
     return () => controller.abort()
-  }, [filterType, filterAnomOnly, searchText, page])
+  }, [filterType, filterAnomOnly, searchText, sortBy, page])
 
   useEffect(() => {
     if (!selectedBuildingId) return
@@ -807,7 +809,7 @@ export default function App() {
             <div className="bms-card gsap-card">
               <div className="panel-head">
                 <span className="panel-title"><FaultPulseIcon size={16} /> Building Anomaly &amp; Fault Explorer</span>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                   <input
                     className="input"
                     placeholder="Search Building ID..."
@@ -817,32 +819,44 @@ export default function App() {
                       setPage(1)
                     }}
                   />
-                  <select
+                  <FilterSelect
+                    options={['All', 'Commercial', 'Institutional', 'Industrial', 'Mixed_Use', 'Residential']}
                     value={filterType}
-                    onChange={(e) => {
-                      setFilterType(e.target.value)
+                    onChange={(val) => {
+                      setFilterType(val)
+                      setPage(1)
+                    }}
+                  />
+                  <FilterSelect
+                    options={[
+                      { value: 'building_id', label: 'Sort: Sequential ID' },
+                      { value: 'risk_desc', label: 'Sort: Highest Risk' },
+                    ]}
+                    value={sortBy}
+                    onChange={(val) => {
+                      setSortBy(val)
+                      setPage(1)
+                    }}
+                  />
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={filterAnomOnly}
+                    className={`toggle-chip ${filterAnomOnly ? 'active' : ''}`}
+                    onClick={() => {
+                      setFilterAnomOnly((prev) => !prev)
                       setPage(1)
                     }}
                   >
-                    {['All', 'Commercial', 'Institutional', 'Industrial', 'Mixed_Use', 'Residential'].map((t) => (
-                      <option key={t} value={t}>{t}</option>
-                    ))}
-                  </select>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5 }}>
-                    <input
-                      type="checkbox"
-                      checked={filterAnomOnly}
-                      onChange={(e) => {
-                        setFilterAnomOnly(e.target.checked)
-                        setPage(1)
-                      }}
-                    />
-                    Issues Only
-                  </label>
+                    <span className="toggle-track" aria-hidden="true">
+                      <span className="toggle-thumb" />
+                    </span>
+                    <span>Issues Only</span>
+                  </button>
                 </div>
               </div>
               <div className="table-wrap" style={{ opacity: buildingsLoading ? 0.65 : 1, transition: 'opacity 0.15s ease' }}>
-                <table>
+                <table style={{ fontSize: 13 }}>
                   <thead>
                     <tr>
                       <th>Building ID</th><th>Type</th><th>Occ / HVAC / Light</th><th>Climate</th><th>Risk</th><th>Evidence</th><th></th>
@@ -855,11 +869,23 @@ export default function App() {
                         <td>{b.building_type}</td>
                         <td className="font-mono">{b.occupancy_rate_pct}% · {b.hvac_load_kw} kW · {b.lighting_load_kw} kW</td>
                         <td className="font-mono">{b.indoor_temp_c}°C · {b.co2_ppm} ppm</td>
-                        <td><span className="badge badge-coral font-mono">{b.risk_score}</span></td>
-                        <td style={{ maxWidth: 360 }}>
+                        <td><span className="badge badge-coral font-mono" style={{ fontSize: 12 }}>{b.risk_score}</span></td>
+                        <td style={{ minWidth: 330, maxWidth: 460 }}>
                           {b.evidence.slice(0, 2).map((ev, i) => (
-                            <div key={i} style={{ fontSize: 11.5, marginBottom: 3 }}>
-                              <strong style={{ color: ev.severity === 'High' ? 'var(--coral-text)' : 'var(--accent-text)' }}>{ev.type}:</strong> {ev.detail}
+                            <div
+                              key={i}
+                              style={{
+                                fontSize: 12.5,
+                                lineHeight: 1.48,
+                                padding: '6px 9px',
+                                borderRadius: 7,
+                                background: 'var(--surface-inset)',
+                                borderLeft: `3px solid ${ev.severity === 'High' ? 'var(--coral-text)' : 'var(--accent-text)'}`,
+                                marginBottom: i === 0 ? 6 : 0,
+                              }}
+                            >
+                              <strong style={{ color: ev.severity === 'High' ? 'var(--coral-text)' : 'var(--accent-text)' }}>{ev.type}:</strong>{' '}
+                              <span style={{ color: 'var(--text-main)' }}>{ev.detail}</span>
                             </div>
                           ))}
                         </td>
@@ -867,7 +893,7 @@ export default function App() {
                           <button
                             type="button"
                             className="btn btn-primary"
-                            style={{ padding: '4px 10px', fontSize: 11.5 }}
+                            style={{ padding: '6px 12px', fontSize: 12 }}
                             onClick={() => {
                               setSelectedBuildingId(b.building_id)
                               setActiveTab('simulator')

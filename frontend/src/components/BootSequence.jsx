@@ -95,10 +95,6 @@ export default function BootSequence({ onComplete }) {
         <div style={{ height: 4, background: 'var(--accent-soft)', borderRadius: 99, overflow: 'hidden' }}>
           <div ref={barRef} style={{ width: '0%', height: '100%', background: 'linear-gradient(90deg, var(--accent), var(--secondary), var(--coral))' }} />
         </div>
-
-        <button type="button" className="btn" style={{ marginTop: 18, fontSize: 11.5, padding: '6px 12px' }} onClick={onComplete}>
-          Skip Intro →
-        </button>
       </div>
     </div>
   )

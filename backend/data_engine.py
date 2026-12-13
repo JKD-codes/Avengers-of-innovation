@@ -136,7 +136,16 @@ def _fit_anomaly_and_clusters(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str,
         + out["Flag_Equipment_Sensor_Risk"].astype(int)
     )
     out["Rule_Anomaly_Count"] = rule_count
-    out["Combined_Risk_Score"] = np.round(np.clip(0.45 * out["ML_Anomaly_Score"] + 15.0 * rule_count, 0.0, 100.0), 1)
+    ml_part = 0.45 * out["ML_Anomaly_Score"]
+    rule_part = 9.0 * rule_count
+    waste_severity = np.clip(
+        4.0 * out["Occ_HVAC_Waste_Ratio"]
+        + 3.0 * out["Daylight_Waste_Index"]
+        + 0.5 * out["Thermal_Discomfort_Delta_C"],
+        0.0,
+        9.9,
+    )
+    out["Combined_Risk_Score"] = np.round(np.clip(ml_part + rule_part + waste_severity, 0.0, 99.9), 1)
     out["Is_Anomalous"] = out["IsoForest_Flag"] | (rule_count >= 2)
 
     # K-Means Clustering directly on 9,400 supplied buildings using engineered operational features

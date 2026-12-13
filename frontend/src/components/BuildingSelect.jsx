@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Search } from 'lucide-react'
+import { Check, ChevronDown, Search } from 'lucide-react'
 
 export function BuildingSelect({ options, selectedId, onSelect }) {
   const [open, setOpen] = useState(false)
@@ -128,6 +128,69 @@ export function TactileSlider({ label, value, min, max, step, unit, statusHint, 
           onChange={(e) => onChange(e.target.value)}
         />
       </div>
+    </div>
+  )
+}
+
+export function FilterSelect({ options, value, onChange }) {
+  const [open, setOpen] = useState(false)
+  const wrapRef = useRef(null)
+
+  useEffect(() => {
+    const close = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false)
+    }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [])
+
+  const normalize = (o) => (typeof o === 'string' ? { value: o, label: o.replace('_', ' ') } : o)
+  const items = options.map(normalize)
+  const activeItem = items.find((i) => i.value === value) || items[0]
+
+  return (
+    <div ref={wrapRef} className="filter-select-wrap">
+      <button
+        type="button"
+        className="filter-select-trigger"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+      >
+        <span>{activeItem?.label}</span>
+        <ChevronDown
+          size={14}
+          style={{
+            color: 'var(--accent-text)',
+            transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
+            transition: 'transform 0.18s ease',
+          }}
+        />
+      </button>
+
+      {open && (
+        <div className="filter-select-menu" role="listbox">
+          {items.map((opt) => {
+            const active = opt.value === value
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="option"
+                aria-selected={active}
+                className={`filter-select-option ${active ? 'active' : ''}`}
+                onClick={() => {
+                  onChange(opt.value)
+                  setOpen(false)
+                }}
+              >
+                <span>{opt.label}</span>
+                {active && <Check size={13} />}
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }
