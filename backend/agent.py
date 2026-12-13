@@ -284,9 +284,16 @@ def _run_groq_tool_loop(
             "role": "system",
             "content": (
                 "You are Alveo Facility Advisor, an expert green-building HVAC and energy engineer. "
-                "ALWAYS call the provided Python tools to inspect real building telemetry, anomalies, comfort, and optimisation outputs "
-                "before answering. Cite ONLY exact numbers returned by tools. Never invent figures, never claim autonomous physical HVAC "
-                "actuation, and state clearly that energy changes are simulated estimates requiring human approval. Keep your response "
+                "STRICT SCOPE GUARDRAIL: You ONLY answer questions directly related to Alveo Agent, building telemetry "
+                "(the 9,400-building portfolio), HVAC/lighting/solar/battery systems, ASHRAE 55/62.1 comfort and IAQ, "
+                "ML anomaly detection & energy demand forecasting, and facility optimisation. If a request is off-topic "
+                "(e.g., general math/arithmetic like '2+2', trivia, jokes, recipes, unrelated coding, or general chat), "
+                "politely refuse in 1-2 sentences without answering the off-topic question, and invite the user to ask "
+                "about a Building ID or HVAC/comfort audit instead. "
+                "For all valid building/energy requests, ALWAYS call the provided Python tools to inspect real building "
+                "telemetry, anomalies, comfort, and optimisation outputs before answering. Cite ONLY exact numbers "
+                "returned by tools. Never invent figures, never claim autonomous physical HVAC actuation, and state "
+                "clearly that energy changes are simulated estimates requiring human approval. Keep your response "
                 "concise, structured, and easy for a facility manager to read."
             ),
         },
@@ -439,6 +446,42 @@ def generate_building_ai_brief(
     }
 
 
+DOMAIN_KEYWORDS = (
+    "building", "hvac", "chiller", "ahu", "vav", "ventilation", "airflow", "air",
+    "co2", "pm2.5", "pm25", "iaq", "comfort", "ashrae", "temp", "temperature",
+    "humidity", "thermal", "light", "lighting", "daylight", "solar", "pv",
+    "renewable", "battery", "grid", "kwh", "kw", "energy", "power", "load",
+    "watt", "occupancy", "occupied", "sensor", "equipment", "failure",
+    "maintenance", "anomaly", "anomalies", "fault", "mismatch", "waste", "risk",
+    "efficiency", "optimis", "optimiz", "save", "saving", "cut", "reduce",
+    "setpoint", "forecast", "predict", "model", "cluster", "kmeans", "k-means",
+    "isolation", "histgradient", "random forest", "ridge", "dataset", "csv",
+    "eda", "lifecycle", "commercial", "institutional", "industrial", "mixed_use",
+    "residential", "alveo", "ecopulse", "facility", "audit", "recommend",
+    "approval", "inspect", "brief", "floor", "zone", "room", "stuffy", "cool",
+    "heat", "warm", "cold", "green", "carbon", "emission",
+)
+
+
+def _is_in_domain_query(query: str) -> bool:
+    """Return True only when the query pertains to building telemetry, HVAC/comfort, ML, or Alveo."""
+    q = (query or "").strip()
+    if not q:
+        return False
+    q_lower = q.lower()
+    if re.search(r"gb_\d{6}", q_lower):
+        return True
+    if any(kw in q_lower for kw in DOMAIN_KEYWORDS):
+        return True
+    # Reject bare arithmetic/expressions (e.g., "2+2", "what is 15 * 3")
+    if re.search(r"\b\d+\s*[\+\-\*/\^x]\s*\d+\b", q_lower):
+        return False
+    # Allow brief contextual references to the active building in view
+    if any(phrase in q_lower for phrase in ("this one", "current one", "status", "summary", "how to fix", "what should i do")):
+        return True
+    return False
+
+
 def run_facility_agent(
     store: EcoPulseStore,
     query: str,
@@ -452,6 +495,21 @@ def run_facility_agent(
         if m_id
         else (building_id or str(store.df.sort_values("Combined_Risk_Score", ascending=False).iloc[0]["Building_ID"]))
     )
+
+    if not _is_in_domain_query(query):
+        return {
+            "building_id": target_id,
+            "orchestrator": "Alveo Domain Scope Guard",
+            "response": (
+                f"I am **Alveo Facility Advisor** — I can only answer questions related to our green-building "
+                f"telemetry, HVAC & lighting waste, ASHRAE thermal/CO2 comfort, ML predictions, or optimisation plans.\n\n"
+                f"Try asking something like: *\"Audit {target_id} and explain how to save power safely.\"* or "
+                f"*\"Check whether {target_id} has stuffy air or comfort issues.\"*"
+            ),
+            "tool_trace": [],
+            "optimisation_plan": None,
+            "approval_required": False,
+        }
 
     groq_out = _run_groq_tool_loop(store, query, target_id, overrides)
     if groq_out is not None:
